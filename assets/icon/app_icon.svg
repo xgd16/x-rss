@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="1024" height="1024" viewBox="0 0 1024 1024" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="flutterGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#42A5F5;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#1976D2;stop-opacity:1" />
+    </linearGradient>
+    <linearGradient id="rssGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#FF6B00;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#FF9500;stop-opacity:1" />
+    </linearGradient>
+  </defs>
+  
+  <!-- 背景圆角矩形 - Flutter风格 -->
+  <rect width="1024" height="1024" rx="180" fill="url(#flutterGradient)"/>
+  
+  <!-- RSS波纹（三条弧线） - 左下角 -->
+  <g opacity="0.9">
+    <!-- 第一条波纹 -->
+    <path d="M 200 824 Q 200 700, 324 700" 
+          fill="none" 
+          stroke="#FFFFFF" 
+          stroke-width="45" 
+          stroke-linecap="round"/>
+    
+    <!-- 第二条波纹 -->
+    <path d="M 200 824 Q 200 550, 474 550" 
+          fill="none" 
+          stroke="#FFFFFF" 
+          stroke-width="45" 
+          stroke-linecap="round"/>
+    
+    <!-- 第三条波纹 -->
+    <path d="M 200 824 Q 200 400, 624 400" 
+          fill="none" 
+          stroke="#FFFFFF" 
+          stroke-width="45" 
+          stroke-linecap="round"/>
+    
+    <!-- RSS原点 -->
+    <circle cx="200" cy="824" r="50" fill="#FFFFFF"/>
+  </g>
+  
+  <!-- 字母X - Flutter风格的几何设计 -->
+  <g opacity="0.95">
+    <!-- X的左上到右下 - 菱形风格 -->
+    <path d="M 550 280 L 680 280 L 850 520 L 850 650 L 720 650 L 550 410 Z" 
+          fill="#FFFFFF"/>
+    
+    <!-- X的右上到左下 - 菱形风格 -->
+    <path d="M 720 280 L 850 280 L 850 410 L 680 650 L 550 650 L 550 520 Z" 
+          fill="url(#rssGradient)"/>
+  </g>
+  
+  <!-- 添加一些装饰性的小圆点 - Flutter风格 -->
+  <circle cx="750" cy="750" r="25" fill="#FFFFFF" opacity="0.6"/>
+  <circle cx="830" cy="820" r="18" fill="#FFFFFF" opacity="0.5"/>
+  <circle cx="680" cy="820" r="20" fill="#FFFFFF" opacity="0.4"/>
+</svg>
+

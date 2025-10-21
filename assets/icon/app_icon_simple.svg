@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="1024" height="1024" viewBox="0 0 1024 1024" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#027DFD;stop-opacity:1" />
+      <stop offset="50%" style="stop-color:#0553B1;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#042B59;stop-opacity:1" />
+    </linearGradient>
+  </defs>
+  
+  <!-- 背景 -->
+  <rect width="1024" height="1024" rx="226" fill="url(#bg)"/>
+  
+  <!-- 主要图标内容居中 -->
+  <g transform="translate(512, 512)">
+    <!-- RSS波纹 - 左侧 -->
+    <g transform="translate(-180, 80)">
+      <!-- 波纹1 -->
+      <path d="M 0 0 Q 0 -80, 80 -80" 
+            fill="none" 
+            stroke="#FFFFFF" 
+            stroke-width="35" 
+            stroke-linecap="round"
+            opacity="0.9"/>
+      
+      <!-- 波纹2 -->
+      <path d="M 0 0 Q 0 -160, 160 -160" 
+            fill="none" 
+            stroke="#FFFFFF" 
+            stroke-width="35" 
+            stroke-linecap="round"
+            opacity="0.85"/>
+      
+      <!-- 波纹3 -->
+      <path d="M 0 0 Q 0 -240, 240 -240" 
+            fill="none" 
+            stroke="#FFFFFF" 
+            stroke-width="35" 
+            stroke-linecap="round"
+            opacity="0.8"/>
+      
+      <!-- RSS点 -->
+      <circle cx="0" cy="0" r="35" fill="#FFFFFF"/>
+    </g>
+    
+    <!-- 字母X - 右侧 -->
+    <g transform="translate(80, -80)">
+      <!-- X的两个三角形组成菱形效果 -->
+      <path d="M 0 0 L 70 0 L 140 100 L 140 180 L 70 180 L 0 80 Z" 
+            fill="#FFFFFF" 
+            opacity="0.95"/>
+      
+      <path d="M 70 0 L 140 0 L 140 80 L 70 180 L 0 180 L 0 100 Z" 
+            fill="#FF9100" 
+            opacity="0.9"/>
+    </g>
+  </g>
+</svg>
+
