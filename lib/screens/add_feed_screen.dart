@@ -209,13 +209,13 @@ class _AddFeedScreenState extends State<AddFeedScreen> {
               const SizedBox(height: 24),
 
               // 示例订阅源
-              const Text(
-                '热门订阅源示例',
-                style: TextStyle(
-                  fontSize: 18,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
+              // const Text(
+              //   '热门订阅源示例',
+              //   style: TextStyle(
+              //     fontSize: 18,
+              //     fontWeight: FontWeight.bold,
+              //   ),
+              // ),
               const SizedBox(height: 12),
               
               ...RssService.getDefaultFeeds().map((feed) {

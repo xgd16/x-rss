@@ -55,6 +55,12 @@ dependencies:
   
   # 后台任务管理 - 用于在后台定期检查 RSS 更新
   workmanager: ^0.9.0
+  
+  # 文件选择器 - 用于导入导出功能
+  file_picker: ^8.0.0
+  
+  # 路径提供器 - 用于获取文档目录
+  path_provider: ^2.1.0
 
 dev_dependencies:
   flutter_test:

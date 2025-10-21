@@ -1,5 +1,9 @@
 import 'dart:io';
+import 'dart:convert';
 import 'package:flutter/material.dart';
+import 'package:file_picker/file_picker.dart';
+import 'package:path_provider/path_provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import '../utils/date_formatter.dart';
 import '../services/notification_service.dart';
 import '../services/rss_service.dart';
@@ -207,6 +211,233 @@ class _SettingsScreenState extends State<SettingsScreen> {
         ],
       ),
     );
+  }
+  
+  /// 导出订阅源
+  Future<void> _exportFeeds() async {
+    try {
+      // 从 SharedPreferences 读取订阅源
+      final prefs = await SharedPreferences.getInstance();
+      final feedsJson = prefs.getString('feeds');
+      
+      if (feedsJson == null || feedsJson.isEmpty) {
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text('没有订阅源可以导出'),
+              backgroundColor: Colors.orange,
+            ),
+          );
+        }
+        return;
+      }
+      
+      // 解析并格式化 JSON
+      final feedsList = json.decode(feedsJson);
+      final exportData = {
+        'version': '1.0.0',
+        'exportTime': DateTime.now().toIso8601String(),
+        'feeds': feedsList,
+      };
+      
+      final prettyJson = const JsonEncoder.withIndent('  ').convert(exportData);
+      
+      // 获取文档目录
+      final directory = await getApplicationDocumentsDirectory();
+      final timestamp = DateTime.now().toIso8601String().replaceAll(':', '-').split('.')[0];
+      final fileName = 'rss_subscriptions_$timestamp.json';
+      final filePath = '${directory.path}/$fileName';
+      
+      // 写入文件
+      final file = File(filePath);
+      await file.writeAsString(prettyJson);
+      
+      if (mounted) {
+        showDialog(
+          context: context,
+          builder: (context) => AlertDialog(
+            title: const Row(
+              children: [
+                Icon(Icons.check_circle, color: Colors.green),
+                SizedBox(width: 8),
+                Text('导出成功'),
+              ],
+            ),
+            content: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text('已导出 ${feedsList.length} 个订阅源'),
+                const SizedBox(height: 12),
+                const Text('文件位置:', style: TextStyle(fontWeight: FontWeight.bold)),
+                const SizedBox(height: 4),
+                SelectableText(
+                  filePath,
+                  style: const TextStyle(fontSize: 12),
+                ),
+              ],
+            ),
+            actions: [
+              TextButton(
+                onPressed: () {
+                  Navigator.pop(context);
+                  // 打开文件所在目录
+                  Process.run('open', [directory.path]);
+                },
+                child: const Text('打开文件夹'),
+              ),
+              TextButton(
+                onPressed: () => Navigator.pop(context),
+                child: const Text('确定'),
+              ),
+            ],
+          ),
+        );
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('导出失败: $e'),
+            backgroundColor: Colors.red,
+          ),
+        );
+      }
+    }
+  }
+  
+  /// 导入订阅源
+  Future<void> _importFeeds() async {
+    try {
+      // 选择文件
+      final result = await FilePicker.platform.pickFiles(
+        type: FileType.custom,
+        allowedExtensions: ['json'],
+        dialogTitle: '选择订阅源文件',
+      );
+      
+      if (result == null || result.files.isEmpty) {
+        return; // 用户取消选择
+      }
+      
+      final filePath = result.files.single.path;
+      if (filePath == null) {
+        throw '无法读取文件路径';
+      }
+      
+      // 读取文件
+      final file = File(filePath);
+      final content = await file.readAsString();
+      
+      // 解析 JSON
+      final data = json.decode(content) as Map<String, dynamic>;
+      
+      // 验证格式
+      if (!data.containsKey('feeds')) {
+        throw '无效的订阅源文件格式';
+      }
+      
+      final importedFeeds = data['feeds'] as List;
+      
+      if (importedFeeds.isEmpty) {
+        throw '文件中没有订阅源';
+      }
+      
+      // 询问导入方式
+      if (mounted) {
+        final choice = await showDialog<String>(
+          context: context,
+          builder: (context) => AlertDialog(
+            title: const Text('导入方式'),
+            content: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text('找到 ${importedFeeds.length} 个订阅源'),
+                const SizedBox(height: 16),
+                const Text('请选择导入方式：'),
+              ],
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(context, 'cancel'),
+                child: const Text('取消'),
+              ),
+              TextButton(
+                onPressed: () => Navigator.pop(context, 'merge'),
+                child: const Text('合并'),
+              ),
+              TextButton(
+                onPressed: () => Navigator.pop(context, 'replace'),
+                child: const Text('替换', style: TextStyle(color: Colors.red)),
+              ),
+            ],
+          ),
+        );
+        
+        if (choice == null || choice == 'cancel') {
+          return;
+        }
+        
+        // 执行导入
+        final prefs = await SharedPreferences.getInstance();
+        
+        if (choice == 'replace') {
+          // 替换模式：直接保存新数据
+          await prefs.setString('feeds', json.encode(importedFeeds));
+        } else {
+          // 合并模式：与现有订阅源合并
+          final existingJson = prefs.getString('feeds');
+          List existingFeeds = [];
+          
+          if (existingJson != null && existingJson.isNotEmpty) {
+            existingFeeds = json.decode(existingJson);
+          }
+          
+          // 合并（避免重复的 URL）
+          final existingUrls = existingFeeds.map((f) => f['url']).toSet();
+          var addedCount = 0;
+          
+          for (var feed in importedFeeds) {
+            if (!existingUrls.contains(feed['url'])) {
+              existingFeeds.add(feed);
+              addedCount++;
+            }
+          }
+          
+          await prefs.setString('feeds', json.encode(existingFeeds));
+          
+          if (mounted) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(
+                content: Text('导入成功！新增 $addedCount 个订阅源'),
+                backgroundColor: Colors.green,
+              ),
+            );
+          }
+          
+          return;
+        }
+        
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text('导入成功！共 ${importedFeeds.length} 个订阅源'),
+              backgroundColor: Colors.green,
+            ),
+          );
+        }
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('导入失败: $e'),
+            backgroundColor: Colors.red,
+          ),
+        );
+      }
+    }
   }
   
   /// 切换后台任务开关
@@ -561,6 +792,22 @@ class _SettingsScreenState extends State<SettingsScreen> {
       margin: const EdgeInsets.symmetric(horizontal: 16),
       child: Column(
         children: [
+          ListTile(
+            leading: const Icon(Icons.upload_file),
+            title: const Text('导出订阅源'),
+            subtitle: const Text('将订阅源保存为 JSON 文件'),
+            trailing: const Icon(Icons.arrow_forward_ios, size: 16),
+            onTap: _exportFeeds,
+          ),
+          const Divider(height: 1),
+          ListTile(
+            leading: const Icon(Icons.download),
+            title: const Text('导入订阅源'),
+            subtitle: const Text('从 JSON 文件导入订阅源'),
+            trailing: const Icon(Icons.arrow_forward_ios, size: 16),
+            onTap: _importFeeds,
+          ),
+          const Divider(height: 1),
           ListTile(
             leading: const Icon(Icons.network_check),
             title: const Text('网络诊断'),

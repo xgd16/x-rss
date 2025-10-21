@@ -194,8 +194,9 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
       // 初始化进度为 0
       _refreshProgress[index] = 0.0;
       
-      // 创建进度更新定时器（每 16ms 更新一次，约 60fps）
-      _progressTimers[index] = Timer.periodic(const Duration(milliseconds: 16), (progressTimer) {
+      // 创建进度更新定时器（每 1 秒更新一次，降低 CPU 使用）
+      // 从 16ms (60fps) 改为 1000ms (1fps) 大幅降低 CPU 消耗
+      _progressTimers[index] = Timer.periodic(const Duration(seconds: 1), (progressTimer) {
         if (!mounted) {
           progressTimer.cancel();
           return;
@@ -203,8 +204,8 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin {
         
         setState(() {
           final currentProgress = _refreshProgress[index] ?? 0.0;
-          // 每 16ms 增加的进度量，使其在 interval 秒内从 0 到 1
-          final increment = 0.016 / interval; // 16ms = 0.016s
+          // 每秒增加的进度量，使其在 interval 秒内从 0 到 1
+          final increment = 1.0 / interval;
           _refreshProgress[index] = (currentProgress + increment).clamp(0.0, 1.0);
         });
       });
